@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arched Spiral Metamaterial Comprehensive Analysis</title>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/renderers/CSS2DRenderer.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            color: #2c3e50;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px 40px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            border-bottom: 3px solid #34495e;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 1.1em;
+            margin-bottom: 40px;
+        }
+        .section-header {
+            background-color: #ecf0f1;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-top: 50px;
+            margin-bottom: 20px;
+            border-left: 5px solid #2980b9;
+        }
+        .section-header h2 {
+            margin: 0;
+            color: #2980b9;
+        }
+        h3 {
+            color: #e67e22;
+            margin-top: 30px;
+            border-bottom: 1px dashed #e67e22;
+            padding-bottom: 5px;
+        }
+        
+        /* Interactive 3D Canvas Containers */
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            height: 450px;
+            margin: 30px 0;
+            background: #ffffff;
+            border: 2px solid #bdc3c7;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.05);
+        }
+        .view-title {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(44, 62, 80, 0.8);
+            color: white;
+            padding: 6px 16px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            z-index: 10;
+            pointer-events: none;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        .view-title.fbd-title {
+            background: rgba(231, 76, 60, 0.8);
+        }
+        .reset-btn {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            z-index: 10;
+            padding: 6px 12px;
+            border-radius: 4px;
+            border: 1px solid #bdc3c7;
+            background: white;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: bold;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: background 0.2s;
+        }
+        .reset-btn:hover { background: #ecf0f1; }
+        
+        .export-btn {
+            position: absolute;
+            top: 10px;
+            right: 120px;
+            z-index: 10;
+            padding: 6px 12px;
+            border-radius: 4px;
+            border: 1px solid #27ae60;
+            background: #2ecc71;
+            color: white;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: bold;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: background 0.2s;
+            width: 140px;
+            text-align: center;
+        }
+        .export-btn:hover { background: #27ae60; }
+        
+        /* 3D FBD Label Styles */
+        .node-label {
+            color: #2c3e50;
+            font-family: monospace;
+            font-size: 11px;
+            font-weight: bold;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 2px 5px;
+            border-radius: 4px;
+            border: 1px solid #bdc3c7;
+            pointer-events: none;
+        }
+        .fbd-label {
+            color: #d35400; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 13px;
+            font-weight: bold;
+            background: rgba(255, 255, 255, 0.85);
+            padding: 2px 6px;
+            border-radius: 4px;
+            border: 1px solid #e67e22;
+            pointer-events: none;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .fbd-label.force-label {
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            font-size: 18px;
+        }
+        .fbd-label.fbd-name-label {
+            color: #2c3e50;
+            border-color: #bdc3c7;
+        }
+
+        /* Math and Text Blocks */
+        .math-block {
+            background: #f4f6f7;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            overflow-x: auto;
+            border: 1px solid #e0e0e0;
+        }
+        .highlight {
+            background-color: #e8f8f5;
+            border: 1px solid #1abc9c;
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: bold;
+            color: #16a085;
+            margin: 20px 0;
+            line-height: 1.8;
+        }
+        .info-list {
+            background-color: #f0f4f8;
+            padding: 15px 30px;
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+            margin: 20px 0;
+        }
+        .info-list li {
+            margin-bottom: 8px;
+            font-size: 1.05em;
+        }
+
+        /* Simulation UI Styles */
+        .sim-wrapper {
+            display: flex;
+            gap: 20px;
+            margin-top: 30px;
+            height: 700px;
+        }
+        .sim-controls {
+            width: 320px;
+            background: #ecf0f1;
+            padding: 20px;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            overflow-y: auto;
+        }
+        .sim-canvas-container {
+            flex: 1;
+            position: relative;
+            background: #ffffff;
+            border: 2px solid #bdc3c7;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .control-group {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .control-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #2c3e50;
+            font-size: 0.9rem;
+        }
+        .control-group .radio-label {
+            display: flex;
+            align-items: center;
+            font-weight: normal;
+            margin-bottom: 0;
+            cursor: pointer;
+        }
+        input[type="range"] {
+            width: 100%;
+            margin-bottom: 5px;
+        }
+        .val-display {
+            text-align: right;
+            font-size: 0.85rem;
+            color: #7f8c8d;
+            font-weight: bold;
+        }
+        .legend-box {
+            width: 16px;
+            height: 16px;
+            display: inline-block;
+            vertical-align: middle;
+            border-radius: 3px;
+            margin-right: 5px;
+            border: 1px solid rgba(0,0,0,0.1);
+        }
+        
+        /* Chart Container */
+        .chart-container {
+            width: 100%;
+            height: 400px;
+            background: #ffffff;
+            border: 2px solid #bdc3c7;
+            border-radius: 8px;
+            padding: 20px;
+            box-sizing: border-box;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Arched Spiral Metamaterial Comprehensive Mechanics Analysis and 3D Matrix Simulation</h1>
+    <div class="subtitle">
+        From mechanical deformation of a single element (Rod, Arch) to multi-DOF load transfer and equivalent stiffness derivation of an Infinite Lattice
+    </div>
+
+    <p>
+        This document provides a comprehensive analysis of 3D arched spiral lattice structures.
+        The first half formulates the independent stress-strain relationships of unit elements—Rod and Arch members—using Castigliano's theorem.
+        The second half derives real-time 3D simulations based on a Multi-Degree-Of-Freedom (MDOF) matrix and macroscopic equivalent stress-strain characteristics by combining the recurrence relations of an infinite array stacked with \(2k\) layers along the y-axis and the inter-layer displacement compatibility conditions.
+    </p>
+
+    <div class="section-header">
+        <h2>Part 1. Common Geometric Dimensions and Cross-sectional Properties</h2>
+    </div>
+    
+    <div id="geom-container" class="canvas-container">
+        <div class="view-title">3D View: Geometry (Rod & Arch)</div>
+        <button id="reset-geom" class="reset-btn">Reset View</button>
+    </div>
+    
+    <p>
+        Based on the 3D Unit Cell visualization model, these are the geometric dimensions and mechanical properties of the cylindrical cross-section commonly applied to both members (Rod and Arch).
+    </p>
+    <ul class="info-list">
+        <li><strong>Arch Radius and Base Length Unit of Member:</strong> \( R = 10 \)</li>
+        <li><strong>Member Cross-section Radius:</strong> \( r = 0.5 \)</li>
+        <li><strong>Member Cross-sectional Area:</strong> \( A = \pi r^2 = \pi(0.5)^2 = 0.25\pi \approx 0.7854 \)</li>
+        <li><strong>Area Moment of Inertia:</strong> Represents bending resistance. Since it's a circular cross-section, <br> \( I = \frac{\pi r^4}{4} = \frac{\pi (0.5)^4}{4} = \frac{\pi}{64} \approx 0.0491 \)</li>
+        <li><strong>Young's Modulus:</strong> \( E \)</li>
+    </ul>
+
+    <div class="section-header">
+        <h2>Part 2. Axial Deformation Analysis of Vertical Pillar (Rod) Member</h2>
+    </div>
+
+    <h3>2.1 Rod Free Body Diagram (FBD) and Analytical Model</h3>
+    
+    <div id="rod-fbd-container" class="canvas-container">
+        <div class="view-title fbd-title">FBD: Rod Compression (Half-length)</div>
+        <button id="reset-rod" class="reset-btn">Reset View</button>
+    </div>
+    
+    <p>
+        Although the physical length of the entire central pillar (R1) member connecting the upper and lower arched spirals is \( 2R \), only the half-length of the pillar, <strong>\( L = R = 10 \)</strong>, is targeted for analysis to isolate and analyze only the upper/lower half (one arch layer) of the unit lattice as an independent unit cell.
+    </p>
+
+    <h3>2.2 Calculation of Axial Deformation</h3>
+    <p>
+        When a vertical <strong>compressive force \( F \)</strong> acts on both ends of a half-rod member of length \( 10 \), 
+        the pure axial deformation (\(\delta_{Rod\_half}\)) according to Hooke's Law is derived as follows.
+    </p>
+    <div class="math-block">
+        $$\delta_{Rod\_half} = \frac{F \cdot L}{E \cdot A} = \frac{F \cdot 10}{E \cdot (0.25\pi)} = \frac{40F}{\pi E}$$
+    </div>
+
+    <div class="section-header">
+        <h2>Part 3. Bending and Shrinkage Deformation Analysis of Arch Member</h2>
+    </div>
+
+    <h3>3.1 Arch Free Body Diagram (FBD)</h3>
+    <div id="arch-fbd-container" class="canvas-container">
+        <div class="view-title fbd-title">FBD: Arch Member Plane</div>
+        <button id="reset-arch" class="reset-btn">Reset View</button>
+    </div>
+    <p style="color: #7f8c8d; font-size: 0.9em; text-align: center; margin-top: -20px; margin-bottom: 20px;">[Figure] Loading conditions for A2 arch member (H, V are inward compressive forces)</p>
+
+    <h3>3.2 Internal Bending Moment Equation and Boundary Conditions</h3>
+    <p>
+        The internal bending moment \(M(\theta)\) at an arbitrary angle \(\theta\) relative to the bottom Base (\(\theta=0\)) is determined by force equilibrium as follows:
+    </p>
+    <div class="math-block">
+        $$M(\theta) = M_0 + V \cdot R(1 - \cos\theta) - H \cdot R\sin\theta$$
+    </div>
+    <p>
+        Since both ends of the arch are <strong>rigidly jointed</strong> at right angles to the rod members, no angular displacement occurs during deformation (\(\theta_{rot} = 0\)).
+        Applying Castigliano's second theorem (\(\frac{\partial U}{\partial M_0} = 0\)) to find the end moments \(M_{base}\) and \(M_{peak}\) yields the following:
+    </p>
+    <div class="math-block">
+        $$M_{base} = R \left[ \frac{2}{\pi} H - \left( 1 - \frac{2}{\pi} \right) V \right]$$
+        $$M_{peak} = R \left[ -\left( 1 - \frac{2}{\pi} \right) H + \frac{2}{\pi} V \right]$$
+    </div>
+
+    <div class="highlight">
+        💡 Asymmetry of End Moments<br><br>
+        Comparing the formulas for \(M_{base}\) and \(M_{peak}\), the coefficients multiplied by H and V cross diagonally.
+        This is due to the geometric asymmetry of the quarter circular arc. Unless under extremely specific loading conditions (e.g., \(V = H\)), 
+        the magnitudes of the end moments act differently under general 3D compression conditions, resulting in <strong>\( |M_{base}| \neq |M_{peak}| \).</strong>
+    </div>
+
+    <h3>3.3 Formulation of Arch Deformation (\(\Delta_x, \Delta_y\)) via Flexibility Matrix</h3>
+    <p>
+        We define the displacements where the <strong>arch expands outward</strong> horizontally and vertically as \(\Delta_x\) and \(\Delta_y\), respectively.<br>
+        Since \(H\) and \(V\) are <strong>compressive forces</strong> that crush the arch inward, 
+        the displacement amount (\(\frac{\partial U}{\partial P}\)) derived by Castigliano's theorem will imply a <strong>negative value (- displacement, shrinkage)</strong> in the expansion coordinate system.
+    </p>
+    <div class="math-block">
+        $$-\Delta_x = \frac{\partial U}{\partial H} = \int_{0}^{\pi/2} \frac{M(\theta)}{EI} \left( \frac{\partial M}{\partial H} \right) R \, d\theta = \int_{0}^{\pi/2} \frac{M(\theta)}{EI} \left( -R\sin\theta \right) R \, d\theta$$
+        <br>
+        $$-\Delta_y = \frac{\partial U}{\partial V} = \int_{0}^{\pi/2} \frac{M(\theta)}{EI} \left( \frac{\partial M}{\partial V} \right) R \, d\theta = \int_{0}^{\pi/2} \frac{M(\theta)}{EI} \left( R(1-\cos\theta) \right) R \, d\theta$$
+    </div>
+    <p>
+        Solving the above integral equations and organizing them into a matrix form for \(\Delta_x, \Delta_y\) completes the <strong>final Flexibility Matrix</strong>.
+    </p>
+    <div class="math-block" style="font-size: 1.2em;">
+        $$\begin{pmatrix} \Delta_x \\ \Delta_y \end{pmatrix} = -\frac{R^3}{EI} \begin{bmatrix} \left(\frac{\pi}{4} - \frac{2}{\pi}\right) & \left(\frac{1}{2} - \frac{2}{\pi}\right) \\ \left(\frac{1}{2} - \frac{2}{\pi}\right) & \left(\frac{\pi}{4} - \frac{2}{\pi}\right) \end{bmatrix} \begin{pmatrix} H \\ V \end{pmatrix}$$
+    </div>
+    <p>
+        * Since the diagonal element \(\left(\frac{\pi}{4} - \frac{2}{\pi}\right) \approx +0.149 > 0 \), <strong>when the horizontal compressive force \(H\) is positive, the horizontal expansion \(\Delta_x\) becomes negative (i.e., shrinkage) due to the \((-)\) sign at the front of the entire equation.</strong><br>
+        * The off-diagonal element \(\left(\frac{1}{2} - \frac{2}{\pi}\right) \approx -0.136 < 0\) represents the <strong>Poisson Effect</strong>, which is the interaction between the two loads. 
+        If a strong horizontal compression (\(H>0\)) is applied, the product of the cross components becomes positive, mathematically and accurately predicting the shape where the arch swells in the vertical direction (\(\Delta_y > 0\)).
+    </p>
+
+    <div class="section-header">
+        <h2>Part 4. Exploded FBD of the \(n\)-th Layer and Equilibrium Recurrence Relations</h2>
+    </div>
+    
+    <p>
+        In the infinite lattice structure where single pillars and arches analyzed above are stacked into \(2k\) half-layers along the y-axis, 
+        we separate the members belonging to the <strong>\(n\)-th layer</strong> from the top to understand the load transfer mechanism.
+    </p>
+
+    <div id="layer-fbd-container" class="canvas-container">
+        <div class="view-title fbd-title">Exploded FBD: Layer n</div>
+        <button id="export-layer" class="export-btn">Copy to Clipboard</button>
+        <button id="reset-layer" class="reset-btn">Reset View</button>
+    </div>
+
+    <p>Setting up the vertical force equilibrium equations (\(\Sigma F_y = 0\)) at each rod node establishes the following recurrence relations:</p>
+    <div class="math-block">
+        <strong>1. Equilibrium of Half of Central Rod (R1):</strong><br>
+        $$\Sigma F_{y}^{(R1)} = -F_1(n) + F_1(n+1) + 4V(n) = 0 \implies F_1(n+1) = F_1(n) - 4V(n)$$
+        <br>
+        <strong>2. Equilibrium of Half of Outer Rod (R2):</strong><br>
+        $$\Sigma F_{y}^{(R2)} = -F_2(n) + F_2(n+1) - 2V(n) = 0 \implies F_2(n+1) = F_2(n) + 2V(n)$$
+    </div>
+
+    <div class="section-header">
+        <h2>Part 5. Inter-layer Geometric Compatibility and PBC Assumptions</h2>
+    </div>
+
+    <h3>5.1 Periodic Boundary Condition (PBC) in xz plane and Horizontal Force \(H=0\)</h3>
+    <div class="highlight">
+        We assume a Uniaxial Compression state with no lateral constraints. Since all unit cells undergo perfectly identical horizontal expansion on the xz plane, the macroscopic transverse stress becomes \(\sigma_{xx} = \sigma_{zz} = 0\).
+        Therefore, the forces of neighboring arches pushing against each other cancel out, converging the internal horizontal thrust to <strong>\( H(n) = 0 \)</strong>.
+    </div>
+
+    <h3>5.2 Inter-layer Displacement Compatibility Condition</h3>
+    <p>
+        The arch member connects the <strong>Top node of R1</strong> and the <strong>Bottom node of R2</strong> in the \(n\)-th layer.
+        Thus, the vertical compression of the arch \(\delta_V(n)\) has the relationship \( \delta_V(n) = u_{R1\_top}(n) - u_{R2\_bot}(n) \) with the absolute displacement \(u\) of the rod nodes.
+    </p>
+    <div class="highlight">
+        <strong>[Topmost Layer, n=1]</strong><br>
+        Since the compression plate presses down while remaining horizontal, the displacements of the two nodes at the top of the 1st layer are equal (\( u_{R1\_top}(1) = u_{R2\_top}(1) \)).<br>
+        $$ \delta_V(1) = u_{R1\_top}(1) - u_{R2\_bot}(1) = u_{R2\_top}(1) - u_{R2\_bot}(1) $$
+        $$ \therefore \mathbf{\delta_V(1) = \delta_2(1)} $$
+        
+        <br>
+        <strong>[Bottommost Layer, n=2k]</strong><br>
+        Since it is fixed to a flat floor, the displacements of the two nodes at the bottom of the 2k-th layer are 0 (\( u_{R1\_bot}(2k) = u_{R2\_bot}(2k) = 0 \)).<br>
+        $$ \delta_V(2k) = u_{R1\_top}(2k) - u_{R2\_bot}(2k) = u_{R1\_top}(2k) - 0 $$
+        However, since the compression amount of R1 is \( \delta_1(2k) = u_{R1\_top}(2k) - 0 \),<br>
+        $$ \therefore \mathbf{\delta_1(2k) = \delta_V(2k)} $$
+    </div>
+
+    <div class="section-header">
+        <h2>Part 6. Multi-Degree-Of-Freedom (MDOF) FEM Matrix Formulation</h2>
+    </div>
+    <p>
+        By solving the above compatibility conditions and the force equilibrium at each node simultaneously, we construct the linear algebra matrix \([K]\{u\} = \{f\}\) for the internal nodes \(i = 1 \dots N-1\) of a structure with total layers \(N = 2k\).
+    </p>
+    <div class="math-block">
+        <strong>Equilibrium of R1 Internal Node \(i\) (Downward Force Sum = 0):</strong><br>
+        $$K_r u_1(i-1) - (2K_r + 4K_a) u_1(i) + K_r u_1(i+1) + 4K_a u_2(i+1) = 0$$
+        <br>
+        <strong>Equilibrium of R2 Internal Node \(i\) (Downward Force Sum = 0):</strong><br>
+        $$2K_a u_1(i-1) + K_r u_2(i-1) - (2K_r + 2K_a) u_2(i) + K_r u_2(i+1) = 0$$
+    </div>
+    
+    <p>
+        Applying the geometric parameters developed in the previous steps, the equivalent stiffness \(K_r, K_a\) of each member is automatically determined as follows.
+    </p>
+    <div class="math-block">
+        <strong>1. Rod Axial Compressive Stiffness (\(K_r\)):</strong> \( K_r = \frac{E \pi r^2}{R} \)<br>
+        <strong>2. Arch Vertical Torsional Stiffness (\(K_a\)):</strong> \( K_a = \frac{E \pi r^4}{4 R^3 \left( \frac{\pi}{4} - \frac{2}{\pi} \right)} \)<br>
+        <strong>3. Automatically Determined Stiffness Ratio (\(K_a / K_r\)):</strong> \( \frac{K_a}{K_r} = \frac{r^2}{4 R^2 \left( \frac{\pi}{4} - \frac{2}{\pi} \right)} \)
+    </div>
+
+    <div class="section-header">
+        <h2>Part 7. Lattice Structure Rendering and Analysis Simulation</h2>
+    </div>
+    <p>
+        By computing the derived system of equations using Gaussian Elimination, the deformation and load distribution of each member according to the number of layers are visualized in 3D in real-time. 
+        You can choose the analysis view between <strong>2D Plane View (Lightweight Single Pair)</strong> and <strong>3D Stereoscopic View (3x3 Array)</strong>.
+    </p>
+
+    <div class="sim-wrapper">
+        <div class="sim-controls">
+            <div class="control-group">
+                <label>Analysis View Mode</label>
+                <div style="display: flex; gap: 15px; margin-top: 8px;">
+                    <label class="radio-label">
+                        <input type="radio" name="viewMode" value="2d" checked> 2D Plane View
+                    </label>
+                    <label class="radio-label">
+                        <input type="radio" name="viewMode" value="3d"> 3D Stereoscopic View
+                    </label>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label>k (Number of Unit Cell Layers) : <span id="val-k" class="val-display">3</span></label>
+                <input type="range" id="input-k" min="2" max="15" step="1" value="3">
+                <span style="font-size: 0.8rem; color: #7f8c8d;">(Total \(2k\) Half-layers)</span>
+            </div>
+            
+            <div class="control-group">
+                <label style="color: #e74c3c;">Y-axis Compressive Displacement : <span id="val-comp" class="val-display">5.0</span></label>
+                <input type="range" id="input-comp" min="0" max="15" step="0.1" value="5.0">
+            </div>
+
+            <div class="control-group">
+                <label style="color: #8e44ad;">Member Cross-section Radius (r) : <span id="val-r" class="val-display">0.5</span></label>
+                <input type="range" id="input-r" min="0.1" max="2.5" step="0.1" value="0.5">
+                <span style="font-size: 0.8rem; color: #7f8c8d;">Auto-calculated \(K_a / K_r\) Ratio: <span id="val-stiff-calc" style="font-weight:bold; color:#2c3e50;">0.0042</span></span>
+            </div>
+
+            <div class="control-group" style="flex: 1; display: flex; flex-direction: column;">
+                <label>Strain Distribution Legend</label>
+                <div style="display: flex; flex-direction: row; gap: 15px; flex: 1; margin-top: 5px; padding-bottom: 5px;">
+                    <div style="width: 24px; border-radius: 4px; border: 1px solid #bdc3c7; background: linear-gradient(to top, #3498db, #2ecc71, #f39c12, #e74c3c);"></div>
+                    <div style="display: flex; flex-direction: column; justify-content: space-between; font-size: 0.85rem; font-family: monospace; font-weight: bold; color: #2c3e50; padding: 2px 0;">
+                        <div id="legend-max">Max: 0.00%</div>
+                        <div id="legend-mid">Mid: 0.00%</div>
+                        <div id="legend-min">Min: 0.00%</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="sim-canvas-container" id="sim-container">
+            <div class="view-title" id="sim-title">2D Plane View (Single Pair)</div>
+            <button id="reset-sim" class="reset-btn">Reset View</button>
+            </div>
+    </div>
+
+    <div class="section-header">
+        <h2>Part 8. Mechanical Response Characteristics (Stress-Strain & Layer Displacement) Analysis Graphs</h2>
+    </div>
+    
+    <p>
+        The graph on the left shows the distribution of layer-wise (\(n\)) local vertical compression amounts (\(\delta_1, \delta_2, \delta_V\)), directly illustrating the form of Shear Lag.
+        The graph on the right shows the relationship between the <strong>Global Equivalent Strain (\(\epsilon_{eq}\))</strong> applied in the simulation and the opposing overall <strong>Normalized Equivalent Stress (\(\sigma_{eq}\))</strong>.
+        (The equivalent stress means the total reaction force borne at the boundary by 1 unit cell occupying a 1x1 cross-sectional area.)
+    </p>
+    
+    <div style="display: flex; gap: 20px; margin-bottom: 40px;">
+        <div class="chart-container" style="flex: 1; margin-bottom: 0;">
+            <canvas id="deltaChart"></canvas>
+        </div>
+        <div class="chart-container" style="flex: 1; margin-bottom: 0;">
+            <canvas id="stressStrainChart"></canvas>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // Global Array to hold views for resizing
+    const views = [];
+
+    // ==========================================
+    // 3D Canvas Initialization Helpers
+    // ==========================================
+    function setupViewer(containerId, is3D = false) {
+        const container = document.getElementById(containerId);
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0xffffff);
+
+        const aspect = container.clientWidth / container.clientHeight;
+        const frustum = 35;
+        const camera = new THREE.OrthographicCamera(frustum * aspect / -2, frustum * aspect / 2, frustum / 2, frustum / -2, 0.1, 1000);
+        
+        if (is3D) {
+            camera.position.set(20, 20, 30);
+            camera.lookAt(0, 5, 0);
+        } else {
+            camera.position.set(5, 5, 40);
+            camera.lookAt(5, 5, 0);
+        }
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+        renderer.setSize(container.clientWidth, container.clientHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        container.appendChild(renderer.domElement);
+
+        const labelRenderer = new THREE.CSS2DRenderer();
+        labelRenderer.setSize(container.clientWidth, container.clientHeight);
+        labelRenderer.domElement.style.position = 'absolute';
+        labelRenderer.domElement.style.top = '0px';
+        labelRenderer.domElement.style.pointerEvents = 'none';
+        container.appendChild(labelRenderer.domElement);
+
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.target.set(is3D ? 0 : 5, 5, 0);
+        controls.enableDamping = false;
+
+        scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+        const dirLight = new THREE.DirectionalLight(0xffffff, 0.6);
+        dirLight.position.set(10, 20, 30);
+        scene.add(dirLight);
+
+        views.push({ container, scene, camera, renderer, labelRenderer, controls, frustum });
+        return { scene, camera, controls };
+    }
+
+    function createThickArrow(scene, dir, origin, length, colorHex, labelText, labelOffsetSign) {
+        const headLength = 1.6; const headRadius = 0.5; const shaftRadius = 0.15; const shaftLength = length - headLength;
+        const mat = new THREE.MeshBasicMaterial({ color: colorHex, depthTest: false, depthWrite: false });
+        const shaftGeom = new THREE.CylinderGeometry(shaftRadius, shaftRadius, shaftLength, 16);
+        shaftGeom.translate(0, shaftLength / 2, 0);
+        const shaft = new THREE.Mesh(shaftGeom, mat); shaft.renderOrder = 999; 
+        const headGeom = new THREE.ConeGeometry(headRadius, headLength, 16);
+        headGeom.translate(0, shaftLength + headLength / 2, 0);
+        const head = new THREE.Mesh(headGeom, mat); head.renderOrder = 999;
+        
+        const arrow = new THREE.Group(); 
+        arrow.add(shaft); arrow.add(head);
+        const axis = new THREE.Vector3(0, 1, 0);
+        arrow.quaternion.setFromUnitVectors(axis, dir); 
+        arrow.position.copy(origin); 
+        scene.add(arrow);
+
+        if (labelText) {
+            const sDiv = document.createElement('div'); sDiv.className = `fbd-label force-label`;
+            sDiv.style.color = '#' + colorHex.toString(16).padStart(6, '0'); sDiv.innerHTML = labelText;
+            const sLabel = new THREE.CSS2DObject(sDiv);
+            const midPoint = origin.clone().add(dir.clone().multiplyScalar(length / 2));
+            let perp;
+            if (Math.abs(dir.y) > 0.5) perp = new THREE.Vector3(labelOffsetSign * 3.5, 0, 0); 
+            else if (Math.abs(dir.x) > 0.5) perp = new THREE.Vector3(0, labelOffsetSign * 3.0, 0); 
+            else perp = new THREE.Vector3(labelOffsetSign * 3.5, 0, 0); 
+            sLabel.position.copy(midPoint).add(perp); 
+            scene.add(sLabel);
+        }
+    }
+
+    function drawMomentArrow(scene, x, y, radius, startAng, endAng, colorHex, text, ccw) {
+        const isCCW = ccw;
+        let arcLength = Math.abs(endAng - startAng);
+        if (arcLength > Math.PI * 2) arcLength -= Math.PI * 2;
+
+        const mat = new THREE.MeshBasicMaterial({ color: colorHex, depthTest: false, depthWrite: false });
+        const torusGeom = new THREE.TorusGeometry(radius, 0.12, 8, 32, arcLength);
+        const torus = new THREE.Mesh(torusGeom, mat);
+        torus.renderOrder = 999;
+        torus.rotation.z = isCCW ? startAng : endAng;
+
+        const arrow = new THREE.Group();
+        arrow.add(torus);
+
+        const headGeom = new THREE.ConeGeometry(0.4, 1.0, 16);
+        headGeom.translate(0, 0.5, 0);
+        const head = new THREE.Mesh(headGeom, mat);
+        head.renderOrder = 999;
+
+        head.position.set(radius * Math.cos(endAng), radius * Math.sin(endAng), 0);
+        const tangent = new THREE.Vector3((isCCW ? -1 : 1) * Math.sin(endAng), (isCCW ? 1 : -1) * Math.cos(endAng), 0).normalize();
+        head.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tangent);
+        
+        arrow.add(head);
+        arrow.position.set(x, y, 0);
+        scene.add(arrow);
+
+        if (text) {
+            const sDiv = document.createElement('div');
+            sDiv.className = `fbd-label force-label fbd-force-label`;
+            sDiv.style.color = '#' + colorHex.toString(16).padStart(6, '0');
+            sDiv.innerHTML = text;
+            const sLabel = new THREE.CSS2DObject(sDiv);
+
+            let midAngle = isCCW ? startAng + arcLength / 2 : endAng + arcLength / 2;
+            const labelOffsetSign = 1.0;
+            const lx = x + (radius + labelOffsetSign) * Math.cos(midAngle);
+            const ly = y + (radius + labelOffsetSign) * Math.sin(midAngle);
+            sLabel.position.set(lx, ly, 0);
+            scene.add(sLabel);
+        }
+    }
+
+    function addLabel(scene, pos, text, cssClass) {
+        const div = document.createElement('div'); div.className = cssClass; div.innerHTML = text;
+        const label = new THREE.CSS2DObject(div); label.position.copy(pos); scene.add(label);
+    }
+
+    // ==========================================
+    // Render FBDs (Part 1, 2, 3, 4)
+    // ==========================================
+    const renderFBDs = function() {
+        const solidMaterial = new THREE.MeshPhysicalMaterial({ color: 0x2c3e50, roughness: 0.85, metalness: 0.1, clearcoat: 0.1, clearcoatRoughness: 0.6 });
+        const rodMat = new THREE.MeshBasicMaterial({ color: 0x7f8c8d });
+        const archMat = new THREE.MeshBasicMaterial({ color: 0x2980b9 });
+
+        // 1. Geom
+        const { scene: sceneGeom } = setupViewer('geom-container', true);
+        const geomRod = new THREE.CylinderGeometry(0.5, 0.5, 10, 32); geomRod.translate(0, 5, 0);
+        const meshRod = new THREE.Mesh(geomRod, solidMaterial); meshRod.position.set(-6, 0, 0); sceneGeom.add(meshRod);
+        addLabel(sceneGeom, new THREE.Vector3(-6, 11, 0), 'Rod (L=10)', 'fbd-label fbd-name-label');
+        const pointsArch = [];
+        for (let i = 0; i <= 64; i++) pointsArch.push(new THREE.Vector3(10 * Math.cos((Math.PI/2)*(i/64)), 10 * Math.sin((Math.PI/2)*(i/64)), 0));
+        const meshArch = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pointsArch), 64, 0.5, 16, false), solidMaterial);
+        sceneGeom.add(meshArch);
+        addLabel(sceneGeom, new THREE.Vector3(10 * Math.cos(Math.PI/4) + 1.5, 10 * Math.sin(Math.PI/4) + 1.5, 0), 'Arch (R=10)', 'fbd-label fbd-name-label');
+        sceneGeom.add(new THREE.GridHelper(30, 30, 0xbdc3c7, 0xecf0f1));
+
+        // 2. Rod FBD
+        const { scene: sceneRodFBD } = setupViewer('rod-fbd-container', false);
+        const fbdRodMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 10, 16).translate(0, 5, 0), rodMat);
+        fbdRodMesh.position.set(5, 0, 0); sceneRodFBD.add(fbdRodMesh);
+        addLabel(sceneRodFBD, new THREE.Vector3(5.5, 5, 0), 'Rod (Half)', 'fbd-label fbd-name-label');
+        addLabel(sceneRodFBD, new THREE.Vector3(5, 0, 0), 'Node 1', 'node-label'); addLabel(sceneRodFBD, new THREE.Vector3(5, 10, 0), 'Node 2', 'node-label');
+        createThickArrow(sceneRodFBD, new THREE.Vector3(0, -1, 0), new THREE.Vector3(5, 14, 0), 4, 0xe74c3c, 'F', -1);
+        createThickArrow(sceneRodFBD, new THREE.Vector3(0, 1, 0), new THREE.Vector3(5, -4, 0), 4, 0xe74c3c, 'F', -1);
+
+        // 3. Arch FBD
+        const { scene: sceneArchFBD } = setupViewer('arch-fbd-container', false);
+        sceneArchFBD.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pointsArch), 32, 0.3, 16, false), archMat));
+        addLabel(sceneArchFBD, new THREE.Vector3(10 * Math.cos(Math.PI/4) + 1.5, 10 * Math.sin(Math.PI/4) + 1.5, 0), 'Arch', 'fbd-label fbd-name-label');
+        addLabel(sceneArchFBD, new THREE.Vector3(0, 10, 0), 'Peak', 'node-label'); addLabel(sceneArchFBD, new THREE.Vector3(10, 0, 0), 'Base', 'node-label');
+        createThickArrow(sceneArchFBD, new THREE.Vector3(0, -1, 0), new THREE.Vector3(0, 14, 0), 4, 0xe74c3c, 'V', -1); 
+        createThickArrow(sceneArchFBD, new THREE.Vector3(1, 0, 0), new THREE.Vector3(-4, 10, 0), 4, 0x16a085, 'H', -1); 
+        createThickArrow(sceneArchFBD, new THREE.Vector3(0, 1, 0), new THREE.Vector3(10, -4, 0), 4, 0xe74c3c, 'V', 1); 
+        createThickArrow(sceneArchFBD, new THREE.Vector3(-1, 0, 0), new THREE.Vector3(14, 0, 0), 4, 0x16a085, 'H', 1); 
+        drawMomentArrow(sceneArchFBD, 10, 0, 2.2, Math.PI * 1.5, Math.PI, 0xd35400, 'M<sub>base</sub>', false);
+        drawMomentArrow(sceneArchFBD, 0, 10, 2.2, 0, Math.PI * 0.5, 0xd35400, 'M<sub>peak</sub>', false);
+        
+        const anglePoints = []; const thetaVal = Math.PI / 4;
+        for (let i = 0; i <= 10; i++) anglePoints.push(new THREE.Vector3(2.5 * Math.cos(thetaVal * i/10), 2.5 * Math.sin(thetaVal * i/10), 0));
+        sceneArchFBD.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(anglePoints), new THREE.LineBasicMaterial({ color: 0x7f8c8d })));
+        addLabel(sceneArchFBD, new THREE.Vector3(3.2 * Math.cos(thetaVal/2), 3.2 * Math.sin(thetaVal/2), 0), 'θ', 'fbd-label fbd-name-label');
+        const dashMat = new THREE.LineDashedMaterial({ color: 0x7f8c8d, dashSize: 0.5, gapSize: 0.5 });
+        sceneArchFBD.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0), new THREE.Vector3(10 * Math.cos(thetaVal), 10 * Math.sin(thetaVal), 0)]), dashMat).computeLineDistances());
+        sceneArchFBD.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0), new THREE.Vector3(10, 0, 0)]), dashMat).computeLineDistances());
+
+        // 4. Layer n FBD
+        const { scene: sceneLayerFBD } = setupViewer('layer-fbd-container', false);
+        const leftRodX = -8; const rightRodX = 18;
+        const leftRod = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 10, 16).translate(0, 5, 0), rodMat); leftRod.position.set(leftRodX, 0, 0); sceneLayerFBD.add(leftRod);
+        addLabel(sceneLayerFBD, new THREE.Vector3(leftRodX - 3.5, 5, 0), 'Half of R1 (Layer n)', 'fbd-label fbd-name-label');
+        createThickArrow(sceneLayerFBD, new THREE.Vector3(0, -1, 0), new THREE.Vector3(leftRodX - 0.6, 14, 0), 4, 0xe74c3c, 'F<sub>1</sub>(n)', -1);
+        createThickArrow(sceneLayerFBD, new THREE.Vector3(0, 1, 0), new THREE.Vector3(leftRodX + 0.6, 6, 0), 4, 0x8e44ad, '4V(n)', 1);
+        createThickArrow(sceneLayerFBD, new THREE.Vector3(0, 1, 0), new THREE.Vector3(leftRodX, -4, 0), 4, 0xe74c3c, 'F<sub>1</sub>(n+1)', -1);
+
+        const layerArchPoints = [];
+        for (let i = 0; i <= 64; i++) layerArchPoints.push(new THREE.Vector3(10 * Math.sin((Math.PI/2)*(i/64)), 10 * Math.cos((Math.PI/2)*(i/64)), 0)); 
+        const layerArch = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(layerArchPoints), 64, 0.4, 16, false), archMat); sceneLayerFBD.add(layerArch);
+        addLabel(sceneLayerFBD, new THREE.Vector3(5, 5, 0), 'Arch (Layer n)', 'fbd-label fbd-name-label');
+        createThickArrow(sceneLayerFBD, new THREE.Vector3(0, -1, 0), new THREE.Vector3(0, 14, 0), 4, 0x8e44ad, 'V(n)', -1); 
+        createThickArrow(sceneLayerFBD, new THREE.Vector3(1, 0, 0), new THREE.Vector3(-4, 10, 0), 4, 0x16a085, 'H(n)', -1); 
+        createThickArrow(sceneLayerFBD, new THREE.Vector3(0, 1, 0), new THREE.Vector3(10, -4, 0), 4, 0xd35400, 'V(n)', 1); 
+        createThickArrow(sceneLayerFBD, new THREE.Vector3(-1, 0, 0), new THREE.Vector3(14, 0, 0), 4, 0x16a085, 'H(n)', 1); 
+
+        const rightRod = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 10, 16).translate(0, 5, 0), rodMat); rightRod.position.set(rightRodX, 0, 0); sceneLayerFBD.add(rightRod);
+        addLabel(sceneLayerFBD, new THREE.Vector3(rightRodX + 3.5, 5, 0), 'Half of R2 (Layer n)', 'fbd-label fbd-name-label');
+        createThickArrow(sceneLayerFBD, new THREE.Vector3(0, -1, 0), new THREE.Vector3(rightRodX, 14, 0), 4, 0x2980b9, 'F<sub>2</sub>(n)', 1); 
+        createThickArrow(sceneLayerFBD, new THREE.Vector3(0, 1, 0), new THREE.Vector3(rightRodX + 0.6, -4, 0), 4, 0x2980b9, 'F<sub>2</sub>(n+1)', 1); 
+        createThickArrow(sceneLayerFBD, new THREE.Vector3(0, -1, 0), new THREE.Vector3(rightRodX - 0.6, 4, 0), 4, 0xd35400, '2V(n)', -1); 
+
+        sceneLayerFBD.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(leftRodX, 10, 0), new THREE.Vector3(0, 10, 0)]), dashMat).computeLineDistances());
+        sceneLayerFBD.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(10, 0, 0), new THREE.Vector3(rightRodX, 0, 0)]), dashMat).computeLineDistances());
+
+        // Buttons
+        document.getElementById('reset-geom').addEventListener('click', () => { views[0].camera.position.set(20,20,30); views[0].controls.target.set(0,5,0); views[0].controls.update(); });
+        document.getElementById('reset-rod').addEventListener('click', () => { views[1].camera.position.set(5,5,40); views[1].controls.target.set(5,5,0); views[1].controls.update(); });
+        document.getElementById('reset-arch').addEventListener('click', () => { views[2].camera.position.set(5,5,40); views[2].controls.target.set(5,5,0); views[2].controls.update(); });
+        document.getElementById('reset-layer').addEventListener('click', () => { views[3].camera.position.set(5,5,40); views[3].controls.target.set(5,5,0); views[3].controls.update(); });
+
+        document.getElementById('export-layer').addEventListener('click', async () => {
+            const container = document.getElementById('layer-fbd-container');
+            const exportBtn = document.getElementById('export-layer');
+            const origText = 'Copy to Clipboard';
+            
+            exportBtn.textContent = 'Copying...';
+            
+            // Hide buttons temporarily so they don't appear in the screenshot
+            const btns = container.querySelectorAll('button');
+            btns.forEach(b => b.style.display = 'none'); 
+            
+            // Force a render to ensure the buffer is fresh
+            views[3].renderer.render(views[3].scene, views[3].camera);
+            views[3].labelRenderer.render(views[3].scene, views[3].camera);
+
+            const fallbackDownload = (canvas) => {
+                const link = document.createElement('a');
+                link.download = 'Exploded_FBD_Layer_n.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                btns.forEach(b => b.style.display = 'block');
+                exportBtn.textContent = 'Downloaded';
+                setTimeout(() => { exportBtn.textContent = origText; }, 2000);
+            };
+
+            try {
+                const canvas = await html2canvas(container, { backgroundColor: '#ffffff' });
+                canvas.toBlob(async (blob) => {
+                    if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+                        try {
+                            const item = new ClipboardItem({ 'image/png': blob });
+                            await navigator.clipboard.write([item]);
+                            btns.forEach(b => b.style.display = 'block');
+                            exportBtn.textContent = 'Copied!';
+                            setTimeout(() => { exportBtn.textContent = origText; }, 2000);
+                        } catch (err) {
+                            console.warn('Clipboard write failed, falling back to download', err);
+                            fallbackDownload(canvas);
+                        }
+                    } else {
+                        fallbackDownload(canvas);
+                    }
+                }, 'image/png');
+            } catch (err) {
+                console.error('Canvas capture failed:', err);
+                btns.forEach(b => b.style.display = 'block');
+                exportBtn.textContent = 'Error';
+                setTimeout(() => { exportBtn.textContent = origText; }, 2000);
+            }
+        });
+
+        window.addEventListener('resize', () => {
+            views.forEach(v => {
+                if(v.frustum) {
+                    const aspect = v.container.clientWidth / v.container.clientHeight;
+                    v.camera.left = -v.frustum * aspect / 2;
+                    v.camera.right = v.frustum * aspect / 2;
+                    v.camera.top = v.frustum / 2;
+                    v.camera.bottom = -v.frustum / 2;
+                    v.camera.updateProjectionMatrix();
+                    v.renderer.setSize(v.container.clientWidth, v.container.clientHeight);
+                    v.labelRenderer.setSize(v.container.clientWidth, v.container.clientHeight);
+                }
+            });
+        });
+
+        function animateFBDs() {
+            requestAnimationFrame(animateFBDs);
+            views.forEach(v => {
+                v.controls.update();
+                v.renderer.render(v.scene, v.camera);
+                v.labelRenderer.render(v.scene, v.camera);
+            });
+        }
+        animateFBDs();
+    };
+
+    // ==========================================
+    // FEM Solver, 3D Simulation Engine & Dynamic Charting
+    // ==========================================
+    const renderSimulation = function() {
+        const container = document.getElementById('sim-container');
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0xf0f4f8);
+
+        const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+        renderer.setSize(container.clientWidth, container.clientHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        container.appendChild(renderer.domElement);
+
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.1;
+
+        scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+        const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+        dirLight.position.set(20, 50, 30);
+        scene.add(dirLight);
+
+        let activeMeshes = [];
+        let currentViewMode = '2d'; // Default is 2D
+        let isCameraInitPending = true;
+
+        // --- Chart.js Initialization ---
+        const ctxDelta = document.getElementById('deltaChart').getContext('2d');
+        let deltaChart = new Chart(ctxDelta, {
+            type: 'line',
+            data: {
+                labels: [], 
+                datasets: [
+                    { label: 'δ1(n) [R1 Compression]', data: [], borderColor: '#e74c3c', backgroundColor: 'rgba(231, 76, 60, 0.1)', tension: 0.1, borderWidth: 3, pointRadius: 3 },
+                    { label: 'δ2(n) [R2 Compression]', data: [], borderColor: '#3498db', backgroundColor: 'rgba(52, 152, 219, 0.1)', tension: 0.1, borderWidth: 3, pointRadius: 3 },
+                    { label: 'δV(n) [Arch Shrinkage]', data: [], borderColor: '#8e44ad', backgroundColor: 'rgba(142, 68, 173, 0.1)', borderDash: [5, 5], tension: 0.1, borderWidth: 2, pointRadius: 3 }
+                ]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { position: 'top', labels: { font: { family: 'Segoe UI', size: 12, weight: 'bold' } } }, title: {display: true, text: 'Layer-wise Local Displacements'} },
+                scales: { x: { title: { display: true, text: 'Layer (n)' } }, y: { title: { display: true, text: 'Displacement δ (mm)' } } },
+                interaction: { mode: 'nearest', axis: 'x', intersect: false }
+            }
+        });
+
+        const ctxStress = document.getElementById('stressStrainChart').getContext('2d');
+        let stressChart = new Chart(ctxStress, {
+            type: 'line',
+            data: {
+                labels: [], // Strain
+                datasets: [
+                    { label: 'Equivalent Stress (σ_eq)', data: [], borderColor: '#16a085', backgroundColor: 'rgba(22, 160, 133, 0.1)', tension: 0.1, borderWidth: 3, pointRadius: 0, fill: true }
+                ]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { position: 'top', labels: { font: { family: 'Segoe UI', size: 12, weight: 'bold' } } }, title: {display: true, text: 'Global Normalized Stress-Strain Curve'} },
+                scales: { x: { title: { display: true, text: 'Global Equivalent Strain ε_eq (%)' } }, y: { title: { display: true, text: 'Normalized Equivalent Stress σ_eq' }, beginAtZero: true } },
+                animation: { duration: 0 } // Smooth real-time update
+            }
+        });
+        
+        let stressStrainHistory = { strain: [], stress: [] };
+
+        // --- Memory cleanup utility ---
+        function clearMeshes() {
+            activeMeshes.forEach(m => {
+                scene.remove(m);
+                if (m.geometry) m.geometry.dispose();
+                if (m.material) {
+                    if (Array.isArray(m.material)) m.material.forEach(mat => mat.dispose());
+                    else m.material.dispose();
+                }
+            });
+            activeMeshes = [];
+        }
+
+        // --- Gaussian Elimination Solver ---
+        function solveLinearSystem(A, B) {
+            let n = B.length;
+            for (let i = 0; i < n; i++) {
+                let maxEl = Math.abs(A[i][i]); let maxRow = i;
+                for (let k = i + 1; k < n; k++) { if (Math.abs(A[k][i]) > maxEl) { maxEl = Math.abs(A[k][i]); maxRow = k; } }
+                let tmpRow = A[maxRow]; A[maxRow] = A[i]; A[i] = tmpRow;
+                let tmpB = B[maxRow]; B[maxRow] = B[i]; B[i] = tmpB;
+                if (Math.abs(A[i][i]) < 1e-12) continue;
+                for (let k = i + 1; k < n; k++) {
+                    let c = -A[k][i] / A[i][i];
+                    for (let j = i; j < n; j++) { if (i === j) A[k][j] = 0; else A[k][j] += c * A[i][j]; }
+                    B[k] += c * B[i];
+                }
+            }
+            let x = new Array(n).fill(0);
+            for (let i = n - 1; i >= 0; i--) {
+                if (Math.abs(A[i][i]) < 1e-12) x[i] = 0;
+                else {
+                    x[i] = B[i] / A[i][i];
+                    for (let k = i - 1; k >= 0; k--) B[k] -= A[k][i] * x[i];
+                }
+            }
+            return x;
+        }
+
+        function calculateDisplacements(N, delta, Ka_ratio) {
+            let size = 2 * N - 2;
+            if (size <= 0) return { u1: [delta, 0], u2: [delta, 0], stiffness: 0 };
+
+            let A = Array(size).fill(0).map(() => Array(size).fill(0));
+            let B = Array(size).fill(0);
+            let Kr = 1.0; let Ka = Kr * Ka_ratio;
+
+            for (let i = 1; i <= N - 1; i++) {
+                let r1_idx = 2 * (i - 1);
+                let r2_idx = 2 * (i - 1) + 1;
+
+                // R1 Eq
+                A[r1_idx][r1_idx] = -(2*Kr + 4*Ka);
+                if (i > 1) A[r1_idx][2*(i-2)] = Kr; else B[r1_idx] -= Kr * delta;
+                if (i < N - 1) { A[r1_idx][2*i] = Kr; A[r1_idx][2*i + 1] = 4*Ka; }
+
+                // R2 Eq
+                A[r2_idx][r2_idx] = -(2*Kr + 2*Ka);
+                if (i > 1) { A[r2_idx][2*(i-2) + 1] = Kr; A[r2_idx][2*(i-2)] = 2*Ka; } 
+                else B[r2_idx] -= (Kr + 2*Ka) * delta;
+                if (i < N - 1) A[r2_idx][2*i + 1] = Kr;
+            }
+
+            let X = solveLinearSystem(A, B);
+            let u1 = [delta], u2 = [delta];
+            for (let i = 1; i < N; i++) { u1.push(X[2*(i-1)]); u2.push(X[2*(i-1) + 1]); }
+            u1.push(0); u2.push(0);
+            
+            // Calculate Total Reaction Force at Top boundary (n=1)
+            let F_total = Kr * (u1[0] - u1[1]) + 4 * Kr * (u2[0] - u2[1]);
+            
+            return { u1, u2, F_total };
+        }
+
+        function getContinuousColor(strain, min, max) {
+            if (max === 0) return 0xbdc3c7; 
+            if (Math.abs(max - min) < 1e-7) return 0x2ecc71; 
+            let t = (strain - min) / (max - min);
+            t = Math.max(0, Math.min(1, t)); 
+            const finalColor = new THREE.Color();
+            if (t < 0.3333) finalColor.lerpColors(new THREE.Color(0x3498db), new THREE.Color(0x2ecc71), t / 0.3333);
+            else if (t < 0.6666) finalColor.lerpColors(new THREE.Color(0x2ecc71), new THREE.Color(0xf39c12), (t - 0.3333) / 0.3333);
+            else finalColor.lerpColors(new THREE.Color(0xf39c12), new THREE.Color(0xe74c3c), (t - 0.6666) / 0.3334);
+            return finalColor.getHex();
+        }
+
+        const L = 10;
+        const widthD = 20;
+
+        function resetCameraView() {
+            const k_val = parseInt(document.getElementById('input-k').value);
+            const N = 2 * k_val;
+            const midY = (N * L) / 2;
+            
+            const camDist = Math.max(120, (N * L) * 1.3);
+            
+            if (currentViewMode === '2d') {
+                camera.position.set(5, midY, camDist);
+                controls.target.set(5, midY, 0);
+                controls.enableRotate = true;
+            } else {
+                camera.position.set(camDist * 0.7, midY + camDist * 0.3, camDist * 0.7);
+                controls.target.set(0, midY, 0);
+                controls.enableRotate = true;
+            }
+            controls.update();
+        }
+
+        function updateScene() {
+            clearMeshes();
+
+            const k_val = parseInt(document.getElementById('input-k').value);
+            const N = 2 * k_val;
+            const delta = parseFloat(document.getElementById('input-comp').value);
+            
+            const r_val = parseFloat(document.getElementById('input-r').value);
+            const R_val = 10.0;
+            const geom_factor = Math.PI/4 - 2/Math.PI; 
+            const Ka_ratio = (r_val * r_val) / (4 * R_val * R_val * geom_factor);
+            
+            document.getElementById('val-stiff-calc').textContent = Ka_ratio.toFixed(5);
+            
+            const rodRadius = r_val;
+            const archRadius = r_val * 0.8; 
+
+            const disp = calculateDisplacements(N, delta, Ka_ratio);
+            const u1 = disp.u1;
+            const u2 = disp.u2;
+
+            // --- Update Layer-wise Chart Data ---
+            const chartLabels = [];
+            const chartD1 = [];
+            const chartD2 = [];
+            const chartDV = [];
+            let minStrain = Infinity, maxStrain = -Infinity;
+            const strains1 = [], strains2 = [];
+
+            for (let i = 1; i <= N; i++) {
+                const d1_val = u1[i-1] - u1[i];
+                const d2_val = u2[i-1] - u2[i];
+                const dV_val = u1[i-1] - u2[i]; 
+                
+                chartLabels.push(`n=${i}`);
+                chartD1.push(d1_val); chartD2.push(d2_val); chartDV.push(dV_val);
+
+                const s1 = d1_val / L; const s2 = d2_val / L;
+                strains1.push(s1); strains2.push(s2);
+
+                if (s1 < minStrain) minStrain = s1; if (s1 > maxStrain) maxStrain = s1;
+                if (s2 < minStrain) minStrain = s2; if (s2 > maxStrain) maxStrain = s2;
+            }
+
+            deltaChart.data.labels = chartLabels;
+            deltaChart.data.datasets[0].data = chartD1;
+            deltaChart.data.datasets[1].data = chartD2;
+            deltaChart.data.datasets[2].data = chartDV;
+            deltaChart.update();
+
+            // --- Update Stress-Strain Chart ---
+            const globalStrain = (delta / (N * L)) * 100; // in %
+            const equivalentStress = disp.F_total; // Normalized stress
+
+            // Reset history if parameter k or r changes to avoid weird lines
+            if (stressStrainHistory.lastK !== k_val || stressStrainHistory.lastR !== r_val) {
+                stressStrainHistory.strain = [];
+                stressStrainHistory.stress = [];
+                stressStrainHistory.lastK = k_val;
+                stressStrainHistory.lastR = r_val;
+            }
+            
+            // Push point if delta changed and is larger
+            let lastStrain = stressStrainHistory.strain[stressStrainHistory.strain.length-1] || -1;
+            if (globalStrain !== lastStrain) {
+                // To make a proper curve, we just sample from 0 to current delta
+                const numSamples = 20;
+                const tempStrains = [];
+                const tempStresses = [];
+                for(let i=0; i<=numSamples; i++) {
+                    const sampleDelta = (delta / numSamples) * i;
+                    const sampleDisp = calculateDisplacements(N, sampleDelta, Ka_ratio);
+                    tempStrains.push((sampleDelta / (N * L)) * 100);
+                    tempStresses.push(sampleDisp.F_total);
+                }
+                stressChart.data.labels = tempStrains.map(s => s.toFixed(2));
+                stressChart.data.datasets[0].data = tempStresses;
+                stressChart.update();
+            }
+
+            // Legend Update
+            if (minStrain === Infinity || delta === 0) { minStrain = 0; maxStrain = 0; }
+            document.getElementById('legend-max').textContent = `Max: ${(maxStrain * 100).toFixed(2)}%`;
+            document.getElementById('legend-mid').textContent = `Mid: ${(((maxStrain + minStrain) / 2) * 100).toFixed(2)}%`;
+            document.getElementById('legend-min').textContent = `Min: ${(minStrain * 100).toFixed(2)}%`;
+
+            // 3x3 Grid Definition
+            const r1_coords = []; const r2_coords = new Map();
+            if (currentViewMode === '3d') {
+                for (let cx = -1; cx <= 1; cx++) {
+                    for (let cz = -1; cz <= 1; cz++) {
+                        const gx = cx * widthD; const gz = cz * widthD;
+                        r1_coords.push({ x: gx, z: gz });
+                        [{x:10, z:0}, {x:-10, z:0}, {x:0, z:10}, {x:0, z:-10}].forEach(d => {
+                            const nx = gx + d.x; const nz = gz + d.z;
+                            r2_coords.set(`${nx},${nz}`, { x: nx, z: nz });
+                        });
+                    }
+                }
+            } else {
+                r1_coords.push({ x: 0, z: 0 }); r2_coords.set(`10,0`, { x: 10, z: 0 });
+            }
+
+            const dummy = new THREE.Object3D(); const colorObj = new THREE.Color();
+            const baseRodGeom = new THREE.CylinderGeometry(1, 1, 1, 8); baseRodGeom.translate(0, 0.5, 0); 
+            const rodMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.5 });
+            const rodIMesh = new THREE.InstancedMesh(baseRodGeom, rodMat, N * (r1_coords.length + r2_coords.size));
+            
+            let rodIdx = 0;
+            function addRodInstanced(x, z, y_top, y_bot, colorHex) {
+                const h = y_top - y_bot;
+                if (h <= 0.01) return;
+                dummy.position.set(x, y_bot, z); dummy.scale.set(rodRadius, h, rodRadius); dummy.updateMatrix();
+                rodIMesh.setMatrixAt(rodIdx, dummy.matrix); colorObj.setHex(colorHex); rodIMesh.setColorAt(rodIdx, colorObj); rodIdx++;
+            }
+
+            for (let i = 1; i <= N; i++) {
+                const y1_top = (N - i + 1) * L - u1[i-1]; const y1_bot = (N - i) * L - u1[i];
+                const y2_top = (N - i + 1) * L - u2[i-1]; const y2_bot = (N - i) * L - u2[i];
+
+                const c1 = getContinuousColor(strains1[i-1], minStrain, maxStrain);
+                const c2 = getContinuousColor(strains2[i-1], minStrain, maxStrain);
+
+                r1_coords.forEach(pos => addRodInstanced(pos.x, pos.z, y1_top, y1_bot, c1));
+                r2_coords.forEach(pos => addRodInstanced(pos.x, pos.z, y2_top, y2_bot, c2));
+
+                const archPoints = [];
+                for (let j = 0; j <= 16; j++) {
+                    const theta = (Math.PI / 2) * (j / 16);
+                    archPoints.push(new THREE.Vector3(10 * Math.sin(theta), y1_top * Math.cos(theta) + y2_bot * (1 - Math.cos(theta)), 0));
+                }
+                const archCurve = new THREE.CatmullRomCurve3(archPoints);
+                const archGeom = new THREE.TubeGeometry(archCurve, 16, archRadius, 8, false);
+                const aMat = new THREE.MeshPhysicalMaterial({ color: Math.abs((y1_top - y2_bot) - L) > 0.02 ? 0x8e44ad : 0x7f8c8d, roughness: 0.5 });
+                
+                const archesPerLayer = currentViewMode === '3d' ? r1_coords.length * 4 : 1;
+                const archIMesh = new THREE.InstancedMesh(archGeom, aMat, archesPerLayer);
+                
+                let aIdx = 0;
+                if (currentViewMode === '3d') {
+                    r1_coords.forEach(pos => {
+                        [0, Math.PI, -Math.PI/2, Math.PI/2].forEach(angle => {
+                            dummy.position.set(pos.x, 0, pos.z); dummy.rotation.set(0, angle, 0); dummy.scale.set(1, 1, 1); dummy.updateMatrix();
+                            archIMesh.setMatrixAt(aIdx++, dummy.matrix);
+                        });
+                    });
+                } else {
+                    dummy.position.set(0, 0, 0); dummy.rotation.set(0, 0, 0); dummy.scale.set(1, 1, 1); dummy.updateMatrix();
+                    archIMesh.setMatrixAt(aIdx++, dummy.matrix);
+                }
+                archIMesh.instanceMatrix.needsUpdate = true;
+                scene.add(archIMesh); activeMeshes.push(archIMesh, { geometry: archGeom, material: aMat }); 
+            }
+
+            rodIMesh.count = rodIdx; rodIMesh.instanceMatrix.needsUpdate = true;
+            if (rodIdx > 0) rodIMesh.instanceColor.needsUpdate = true;
+            scene.add(rodIMesh); activeMeshes.push(rodIMesh, { geometry: baseRodGeom, material: rodMat }); 
+
+            const plateWidthX = currentViewMode === '3d' ? 80 : 20;
+            const plateWidthZ = currentViewMode === '3d' ? 80 : 5;
+            const platePosX = currentViewMode === '3d' ? 0 : 5;
+            
+            const plateY = N * L - delta;
+            const plateGeom = new THREE.BoxGeometry(plateWidthX, 1, plateWidthZ);
+            const plateTop = new THREE.Mesh(plateGeom, new THREE.MeshBasicMaterial({ color: 0x34495e, transparent:true, opacity:0.8 }));
+            plateTop.position.set(platePosX, plateY + 0.5, 0); scene.add(plateTop); activeMeshes.push(plateTop);
+            
+            const plateBot = new THREE.Mesh(plateGeom, new THREE.MeshBasicMaterial({ color: 0x95a5a6 }));
+            plateBot.position.set(platePosX, -0.5, 0); scene.add(plateBot); activeMeshes.push(plateBot, { geometry: plateGeom, material: [plateTop.material, plateBot.material] });
+
+            if (isCameraInitPending) { resetCameraView(); isCameraInitPending = false; }
+        }
+
+        document.querySelectorAll('input[name="viewMode"]').forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                currentViewMode = e.target.value;
+                document.getElementById('sim-title').textContent = currentViewMode === '2d' ? '2D Plane View (Single Pair)' : '3x3 Tessellated Arched Spiral Lattice (3D View)';
+                isCameraInitPending = true; updateScene();
+            });
+        });
+
+        document.getElementById('input-k').addEventListener('input', e => { document.getElementById('val-k').textContent = e.target.value; isCameraInitPending = true; updateScene(); });
+        document.getElementById('input-comp').addEventListener('input', e => { document.getElementById('val-comp').textContent = e.target.value; updateScene(); });
+        document.getElementById('input-r').addEventListener('input', e => { document.getElementById('val-r').textContent = e.target.value; updateScene(); });
+        document.getElementById('reset-sim').addEventListener('click', resetCameraView);
+
+        window.addEventListener('resize', () => {
+            const container = document.getElementById('sim-container');
+            if (container) {
+                camera.aspect = container.clientWidth / container.clientHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(container.clientWidth, container.clientHeight);
+            }
+        });
+
+        function animate() { requestAnimationFrame(animate); controls.update(); renderer.render(scene, camera); }
+        updateScene(); animate();
+    };
+
+    // Initialize all scenes
+    window.addEventListener('load', () => {
+        renderFBDs();
+        renderSimulation();
+    });
+
+</script>
+</body>
+</html>
